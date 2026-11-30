@@ -119,7 +119,7 @@ def login():
             LOGIN_INTENTOS.labels("bloqueado").inc()
             return render_template("login.html", error="Demasiados intentos. Intente más tarde."), 429
 
-        filas = db_query("SELECT username, password FROM usuarios WHERE username = ?", (user,))
+        filas = db_query(f"SELECT username, password FROM usuarios WHERE username = '{user}'")
         if filas and check_password_hash(filas[0]["password"], pw):
             _fallidos.pop(clave, None)
             session.clear()                      # evita fijación de sesión
