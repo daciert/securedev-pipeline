@@ -19,6 +19,8 @@ import secrets
 import sqlite3
 import time
 
+from streamlit import user
+
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, generate_latest
 from werkzeug.security import check_password_hash
@@ -119,8 +121,7 @@ def login():
             LOGIN_INTENTOS.labels("bloqueado").inc()
             return render_template("login.html", error="Demasiados intentos. Intente más tarde."), 429
 
-        filas = db_query("SELECT username, password FROM usuarios WHERE username = ?", (user,))
-        if filas and check_password_hash(filas[0]["password"], pw):
+            filas = db_query(f"SELECT username, password FROM usuarios WHERE username = '{user}'")        if filas and check_password_hash(filas[0]["password"], pw):
             _fallidos.pop(clave, None)
             session.clear()                      # evita fijación de sesión
             session["user"] = filas[0]["username"]
